@@ -9,6 +9,7 @@ struct DemoApp: App {
 }
 
 /// `-screen <name>` (launch argument) opens one screen directly. UI tests use this.
+/// `-fixedNow YES` pins "now" to 2026-11-28 12:00 Europe/Amsterdam, as in docs/API.md.
 struct DemoRoot: View {
     var body: some View {
         if let name = UserDefaults.standard.string(forKey: "screen") {
@@ -27,38 +28,137 @@ struct DemoRoot: View {
 }
 
 enum Screens {
-    static let all = ["probe-compact", "probe-graphical", "probe-wheel", "probe-native",
-                      "probe-ctx-inline", "probe-ctx-compact", "probe-ctx-sheet"]
+    static let all = [
+        "birth18", "birth0", "birth18-inline", "birth18-typed", "birth18-existing", "birth18-optional",
+        "birth18-components", "document", "card", "historical", "native", "japanese", "hour-minute",
+        "probe-compact", "probe-graphical", "probe-wheel", "probe-native",
+        "probe-ctx-inline", "probe-ctx-compact", "probe-ctx-sheet",
+    ]
+
+    static var fixedNow: Bool { UserDefaults.standard.bool(forKey: "fixedNow") }
+
+    static var amsterdam: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "Europe/Amsterdam")!
+        return c
+    }
+
+    static var now: Date? {
+        fixedNow ? amsterdam.date(from: DateComponents(year: 2026, month: 11, day: 28, hour: 12)) : nil
+    }
 }
 
 struct ScreenView: View {
     let name: String
     @State private var date = Date()
+    @State private var optionalDate: Date?
+    @State private var components: DateComponents?
+
+    private var calendar: Calendar { Screens.fixedNow ? Screens.amsterdam : .current }
+
+    init(name: String) {
+        self.name = name
+        if name == "birth18-existing" {
+            _date = State(initialValue: Screens.amsterdam.date(from: DateComponents(year: 1987, month: 3, day: 14))!)
+        }
+    }
 
     var body: some View {
-        Form { picker }
-            .id(name)
+        VStack(spacing: 0) {
+            Form { picker.environment(\.calendar, calendar) }
+            Text(valueText)
+                .font(.footnote)
+                .padding()
+                .accessibilityIdentifier("demo.value")
+        }
+        .id(name)
+    }
+
+    private var valueText: String {
+        let f = DateFormatter()
+        f.calendar = Screens.amsterdam
+        f.timeZone = Screens.amsterdam.timeZone
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        switch name {
+        case "birth18-optional": return optionalDate.map(f.string) ?? "none"
+        case "birth18-components":
+            return components.flatMap { Screens.amsterdam.date(from: $0) }.map(f.string) ?? "none"
+        default: return f.string(from: date)
+        }
     }
 
     @ViewBuilder private var picker: some View {
-        let base = ContextDatePicker(selection: $date, displayedComponents: .date) { Text("Date of birth") }
+        let now = Screens.now
+        let label = Text("Date of birth")
         switch name {
+        case "birth18":
+            ContextDatePicker(selection: $date, displayedComponents: .date) { label }
+                .datePickerContext(.birthDate(minimumAge: 18, now: now))
+        case "birth0":
+            ContextDatePicker(selection: $date, displayedComponents: .date) { label }
+                .datePickerContext(.birthDate(minimumAge: 0, now: now))
+        case "birth18-inline":
+            ContextDatePicker(selection: $date, displayedComponents: .date) { label }
+                .datePickerContext(.birthDate(minimumAge: 18, now: now))
+                .contextDatePickerStyle(.inline)
+        case "birth18-typed":
+            ContextDatePicker(selection: $date, displayedComponents: .date) { label }
+                .datePickerContext(.birthDate(minimumAge: 18, now: now).allowingTyping())
+        case "birth18-existing":
+            ContextDatePicker(selection: $date, displayedComponents: .date) { label }
+                .datePickerContext(.birthDate(minimumAge: 18, now: now))
+        case "birth18-optional":
+            ContextDatePicker("Date of birth", selection: $optionalDate, displayedComponents: .date)
+                .datePickerContext(.birthDate(minimumAge: 18, now: now))
+        case "birth18-components":
+            ContextDatePicker("Date of birth", selection: $components, displayedComponents: .date)
+                .datePickerContext(.birthDate(minimumAge: 18, now: now))
+        case "document":
+            ContextDatePicker("Expiry date", selection: $date, displayedComponents: .date)
+                .datePickerContext(.documentExpiry(years: 10, now: now))
+        case "card":
+            ContextDatePicker("Card expiry", selection: $date, displayedComponents: .date)
+                .datePickerContext(.cardExpiry(now: now))
+        case "historical":
+            ContextDatePicker("Founded", selection: $date, displayedComponents: .date)
+                .datePickerContext(.historical(
+                    from: Screens.amsterdam.date(from: DateComponents(year: 1800, month: 1, day: 1))!,
+                    to: Screens.amsterdam.date(from: DateComponents(year: 2000, month: 12, day: 31))!))
+        case "native":
+            ContextDatePicker("Date", selection: $date, displayedComponents: .date)
+        case "japanese":
+            ContextDatePicker(selection: $date, displayedComponents: .date) { label }
+                .datePickerContext(.birthDate(minimumAge: 18, now: now))
+                .environment(\.calendar, Calendar(identifier: .japanese))
+        case "hour-minute":
+            ContextDatePicker(selection: $date, displayedComponents: [.date, .hourAndMinute]) { label }
+                .datePickerContext(.birthDate(minimumAge: 18, now: now))
         case "probe-compact":
-            base.datePickerContext(.birthDate(minimumAge: 18)).datePickerStyle(.compact)
+            probe(.compact)
         case "probe-graphical":
-            base.datePickerContext(.birthDate(minimumAge: 18)).datePickerStyle(.graphical)
+            probe(.graphical)
         case "probe-wheel":
-            base.datePickerContext(.birthDate(minimumAge: 18)).datePickerStyle(.wheel)
+            probe(.wheel)
         case "probe-native":
-            base.datePickerStyle(.compact)
+            ContextDatePicker(selection: $date, displayedComponents: .date) { label }.datePickerStyle(.compact)
         case "probe-ctx-inline":
-            base.datePickerContext(.birthDate(minimumAge: 18)).contextDatePickerStyle(.inline)
+            ContextDatePicker(selection: $date, displayedComponents: .date) { label }
+                .datePickerContext(.birthDate(minimumAge: 18)).contextDatePickerStyle(.inline)
         case "probe-ctx-compact":
-            base.datePickerContext(.birthDate(minimumAge: 18)).contextDatePickerStyle(.compact)
+            ContextDatePicker(selection: $date, displayedComponents: .date) { label }
+                .datePickerContext(.birthDate(minimumAge: 18)).contextDatePickerStyle(.compact)
         case "probe-ctx-sheet":
-            base.datePickerContext(.birthDate(minimumAge: 18)).contextDatePickerStyle(.sheet)
+            ContextDatePicker(selection: $date, displayedComponents: .date) { label }
+                .datePickerContext(.birthDate(minimumAge: 18)).contextDatePickerStyle(.sheet)
         default:
             Text("Unknown screen \(name)")
         }
+    }
+
+    @ViewBuilder private func probe<S: DatePickerStyle>(_ style: S) -> some View {
+        ContextDatePicker(selection: $date, displayedComponents: .date) { Text("Date of birth") }
+            .datePickerContext(.birthDate(minimumAge: 18))
+            .datePickerStyle(style)
     }
 }
