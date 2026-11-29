@@ -119,14 +119,15 @@ Every preset takes `now:` so tests can pin the date. The picker enforces a windo
 
 ## Styles
 
-Use the native modifiers:
+SwiftUI offers no public way for a view to read the `.datePickerStyle(_:)` you applied, so `.datePickerStyle` has **no effect** on a `ContextDatePicker` that has a context (a UI test pins this). Use the picker's own modifier:
 
 ```swift
-.datePickerStyle(.compact)     // a field that opens a sheet
-.datePickerStyle(.graphical)   // inline
+.contextDatePickerStyle(.sheet)    // default: a field that opens a sheet
+.contextDatePickerStyle(.compact)  // a field that opens a popover (a sheet on iPhone)
+.contextDatePickerStyle(.inline)   // the grid, inline in your layout
 ```
 
-If your iOS version doesn't pass the native style through to custom views, use `.contextDatePickerStyle(.compact / .inline / .sheet)` instead. A UI test checks this on the oldest and newest supported iOS on every release.
+Without a context, or on the fallback paths, the system `DatePicker` is shown and `.datePickerStyle(_:)` works as usual. The style probe runs on the oldest and newest iOS simulator available in CI.
 
 ## Localization
 
