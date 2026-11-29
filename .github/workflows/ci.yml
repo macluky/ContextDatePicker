@@ -1,0 +1,36 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  core:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Core and plugin-tool tests
+        run: swift test --filter "ContextDateCoreTests|LocalizationCheckToolTests"
+
+  ui:
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        # M8: set to the oldest and newest iOS runtimes available on the runner image.
+        os: ["16.4", "latest"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate demo project
+        run: brew install xcodegen && cd Demo && xcodegen
+      - name: UI, snapshot and style-probe tests
+        run: |
+          cd Demo
+          DEST="platform=iOS Simulator,name=iPhone 15,OS=${{ matrix.os }}"
+          xcodebuild test -scheme Demo -destination "$DEST" | xcpretty && exit ${PIPESTATUS[0]}
+
+  catalog:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every listed language has both keys
+        run: swift test --filter CatalogCompletenessTests

@@ -1,0 +1,4 @@
+{
+  "ignore": ["fy"],
+  "treatMissingAsError": false
+}

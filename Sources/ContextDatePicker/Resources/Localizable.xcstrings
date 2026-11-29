@@ -1,0 +1,30 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "ContextDatePicker.footer" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "You must be %lld or older." } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "You must be %lld or older." } }
+            }
+          }
+        }
+      }
+    },
+    "ContextDatePicker.unavailableReason" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "must be %lld or older" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "must be %lld or older" } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

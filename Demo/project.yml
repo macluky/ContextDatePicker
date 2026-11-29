@@ -1,0 +1,47 @@
+# Generate with: brew install xcodegen && cd Demo && xcodegen
+name: ContextDatePickerDemo
+options:
+  bundleIdPrefix: org.contextdatepicker
+  deploymentTarget:
+    iOS: "16.0"
+packages:
+  ContextDatePicker:
+    path: ..
+  SnapshotTesting:
+    url: https://github.com/pointfreeco/swift-snapshot-testing
+    from: 1.17.0
+targets:
+  Demo:
+    type: application
+    platform: iOS
+    sources: [Demo]
+    dependencies:
+      - package: ContextDatePicker
+        product: ContextDatePicker
+      - package: ContextDatePicker
+        product: ContextDatePickerUIKit
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+  DemoUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [DemoUITests]
+    dependencies:
+      - target: Demo
+  DemoSnapshotTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [DemoSnapshotTests]
+    dependencies:
+      - target: Demo
+      - package: SnapshotTesting
+schemes:
+  Demo:
+    build:
+      targets:
+        Demo: all
+    test:
+      targets: [DemoUITests, DemoSnapshotTests]
