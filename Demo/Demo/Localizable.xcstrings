@@ -1,0 +1,13 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Demo" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Demo" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Demo" } },
+        "fy" : { "stringUnit" : { "state" : "translated", "value" : "Demo" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

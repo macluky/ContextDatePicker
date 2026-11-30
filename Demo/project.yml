@@ -20,6 +20,9 @@ targets:
         product: ContextDatePicker
       - package: ContextDatePicker
         product: ContextDatePickerUIKit
+    buildToolPlugins:
+      - plugin: ContextDatePickerLocalizationCheck
+        package: ContextDatePicker
     settings:
       base:
         SWIFT_VERSION: "6.0"
