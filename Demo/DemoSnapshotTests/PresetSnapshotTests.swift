@@ -70,7 +70,7 @@ final class PresetSnapshotTests: XCTestCase {
                         UITraitCollection(layoutDirection: rtl ? .rightToLeft : .leftToRight),
                     ])
                     let name = "\(lang)-\(dark ? "dark" : "light")-\(ax5 ? "ax5" : "default")"
-                    assertSnapshot(of: vc, as: .image(on: .iPhone13, traits: traits), named: name, testName: testName)
+                    assertSnapshot(of: vc, as: .image(on: .iPhone13, precision: 0.99, perceptualPrecision: 0.97, traits: traits), named: name, testName: testName)
                 }
             }
         }

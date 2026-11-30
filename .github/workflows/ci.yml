@@ -8,15 +8,33 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - name: Core and plugin-tool tests
+      - name: Core and localization-tool tests
         run: swift test --filter "ContextDateCoreTests|LocalizationCheckToolTests"
+
+  catalog:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every listed language has both keys
+        run: swift test --filter CatalogCompletenessTests
+
+  package-ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package tests on a simulator (text lookup, VoiceOver adjustment)
+        run: |
+          xcodebuild test -scheme ContextDatePicker-Package \
+            -destination "platform=iOS Simulator,name=iPhone 16,OS=latest" \
+            -only-testing:ContextDatePickerTests
 
   ui:
     runs-on: macos-15
     strategy:
       fail-fast: false
       matrix:
-        # M8: set to the oldest and newest iOS runtimes available on the runner image.
+        # Oldest and newest iOS runtimes. Adjust "oldest" to the oldest runtime the runner image ships
+        # (the brief targets iOS 16; see DECISIONS.md and HANDOFF.md).
         os: ["16.4", "latest"]
     steps:
       - uses: actions/checkout@v4
@@ -25,12 +43,5 @@ jobs:
       - name: UI, snapshot and style-probe tests
         run: |
           cd Demo
-          DEST="platform=iOS Simulator,name=iPhone 15,OS=${{ matrix.os }}"
-          xcodebuild test -scheme Demo -destination "$DEST" | xcpretty && exit ${PIPESTATUS[0]}
-
-  catalog:
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
-      - name: Every listed language has both keys
-        run: swift test --filter CatalogCompletenessTests
+          xcodebuild test -scheme Demo -skipPackagePluginValidation \
+            -destination "platform=iOS Simulator,name=iPhone 16,OS=${{ matrix.os }}"

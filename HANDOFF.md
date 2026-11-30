@@ -1,0 +1,70 @@
+# ContextDatePicker 1.0.0-rc.1: handoff
+
+Release candidate, not 1.0.0: the usability test and the native-speaker translation reviews are still open (see "Left for humans").
+
+## What was built
+
+- **ContextDateCore** (Foundation only): `DatePickerContext` presets, `ResolvedDateContext`, the year → month → day state machine with leap-day clamping, decade paging, and the typed-input parser.
+- **ContextDatePicker** (SwiftUI): drop-in `DatePicker` replacement with `Date`, `Date?` and `DateComponents?` selections. A field that opens a sheet (default), a popover style, and an inline grid. Falls back to the system `DatePicker` with no context, a non-Gregorian calendar or `.hourAndMinute`.
+- **ContextDatePickerUIKit**: `ContextDatePickerView: UIControl`, embeds `UIDatePicker` on the same fallback paths and for non-date modes.
+- **Accessibility:** one adjustable element per step first in reading order, a "Decade" rotor, reasons on unavailable dates, Dynamic Type to AX5, Reduce Motion, Increase Contrast.
+- **Localization:** 34-language catalog (two keys, CLDR plural categories, `needs_review` except English), `LocalizationCheckTool` and the `ContextDatePickerLocalizationCheck` build tool plugin (SwiftPM and Xcode).
+- **Demo app, DocC catalog, README, MIGRATING, CONTRIBUTING, CI workflow.**
+
+## Test results (iOS 26.5 simulator, iPhone 17 Pro, Xcode 26.6)
+
+| Suite | Result |
+| --- | --- |
+| `swift test` Core + localization tool + catalog completeness | 42 tests pass |
+| Package iOS tests (`ContextDatePicker-Package`): text lookup in 11 languages, VoiceOver adjustment | 7 tests pass |
+| Demo UI tests (flow 14, style probe 4, accessibility 4, UIKit 3, screenshots 2) | 27 tests pass |
+| Demo snapshot tests (5 presets × light/dark × en/nl/ar × default/AX5) | 5 tests, 60 images, pass |
+| `xcodebuild docbuild` | succeeds |
+| Demo build with the plugin and a `fy` localization | exactly 1 warning |
+
+Test runs were throttled (`nice`, 4 jobs, one simulator) at the maintainer's request.
+
+## Acceptance checklist
+
+- [x] `DatePicker` → `ContextDatePicker` compiles and behaves natively with no context: `PickerFlowTests.testNoContextShowsSystemPicker`, `StyleProbeTests.testNoContextShowsSystemPicker`.
+- [x] `.birthDate(minimumAge: 18)` with `now` = 2026-11-28: Core vectors 1–5 (window 1915-11-29 … 2008-11-28, 2008-11-29 disabled); `testOpensOnAnchorDecade` (opens on the 1990s, 1991 is the anchor); `testDisabledDatesAreNotTappable`.
+- [x] Any date in ≤ 4 taps plus one swipe per decade: `testPickYearMonthDayDone` (year, month, day, Done) and `testArrowsAndSwipeStopAtWindowEdges`.
+- [x] 29 February: Core vectors 7, 8, 9 and 14.
+- [x] Typed entry: Core vectors 16–19 (nl `14-03-1987`, en_US `03/14/1987`); `testTypedEntryOnlyWhenAllowed` (no text field without `allowsTyping`).
+- [x] Japanese calendar and `.hourAndMinute` show the system picker: `testJapaneseCalendarShowsSystemPicker`, `testHourAndMinuteShowsSystemPicker`.
+- [x] VoiceOver path without the grid: `AdjustmentTests.picksADateUsingOnlyAdjustments` (model level; see limits below).
+- [x] AX5: no target under 44 × 44 pt, grids reflow to two columns: `AccessibilityTests.testAX5GridsReflowAndTargetsAre44pt`, `testDefaultSizeTargetsAre44pt`. No truncation is checked in the AX5 snapshots (the decade label wraps).
+- [x] Dark mode snapshots pass and selection contrast ≥ 4.5:1 in both modes: `PresetSnapshotTests`, `WindowAndColorsTests` (contrast of `#0066CC` and `#0A6CDB` against white).
+- [ ] **Style probe green on the oldest and newest simulators:** green on iOS 26.5, the only runtime installed here. No iOS 16 runtime was available, so the oldest-runtime run is unproven. CI's matrix (`16.4`, `latest`) is the place to prove it.
+- [x] Missing language → exactly one warning; none once covered or ignored; error with `treatMissingAsError`: `CheckerTests` (all five fixtures) and the Demo build (one `fy` warning).
+- [x] Every language in `docs/LANGUAGES.md` has both keys with every plural category: `CatalogCompletenessTests`.
+- [x] README, MIGRATING, CONTRIBUTING, LICENSE, DocC present and checked against the code.
+
+## Known limits and things not proven
+
+- **CI is untested.** `.github/workflows/ci.yml` has never run. Runner images may not ship an iOS 16.4 runtime, and snapshot images were recorded on iOS 26.5, so other OS versions may need re-recording (the comparison allows small anti-aliasing differences, `perceptualPrecision` 0.97).
+- **The Decade rotor** is declared but has no automated test. Check it with VoiceOver on a device.
+- **XCUITest cannot drive custom adjustable elements,** so the VoiceOver path is tested at model level, and the UI tests check the element's label and value.
+- **The inline style does not follow later external changes to its binding.** It reads the selection once when it appears.
+- The Demo's initial value is today, which is outside the birth window, so screenshots show "Nov 30, 2026" behind the sheet.
+- The plugin uses `Path`-based PackagePlugin APIs (deprecated warnings on Xcode 26) because the package is on swift-tools-version 6.0.
+- Screenshots come from an iPhone 17 Pro, not an iPhone 16-class device.
+
+## Decisions
+
+Every entry is in [DECISIONS.md](DECISIONS.md). In short:
+
+- **Behaviour:** no context renders the system picker; breadcrumb shows values only; `skipsYearStep` when the window is inside one calendar year; children preset uses `maximumAge`.
+- **M2 style probe:** no public way to read `.datePickerStyle`, so `.contextDatePickerStyle(.compact | .inline | .sheet)` is the picker's own modifier (default `.sheet`).
+- **Accessibility (M4):** one 1 pt adjustable element per step; the rotor name is a literal English string; disabled cells get the reason only when the date is too recent; decade arrows have a 44 pt button frame; the AX5 decade label wraps; snapshots use a `ScrollView` host.
+- **UIKit (M5):** child `UIHostingController` instead of `UIHostingConfiguration`; only `.inline` shows the grid inline; the whole field row is tappable.
+- **Localization (M6):** number-neutral machine wording so every plural category is correct; `unavailableReason` reuses the footer wording; the plugin finds the catalog relative to its own file; the Demo keeps its `fy` warning on purpose.
+- **Environment:** one iOS runtime (26.5), a placeholder catalog at M0 for codesign, test runs throttled.
+
+## Left for humans
+
+1. **Usability test** with 5 participants aged 50+. Pass: faster than the native wheel for at least 4 of 5.
+2. **Native-speaker translation reviews** for the 33 non-English languages (see CONTRIBUTING.md). All are `needs_review`.
+3. Check the **Decade rotor** and the full VoiceOver flow on a real device.
+4. Run CI once, fix the simulator matrix to runtimes the runner has, and re-record snapshots if the OS drift needs it.
+5. Add an iOS 16 runtime locally (about 8 GB) and run the style probe and UI tests on it.
