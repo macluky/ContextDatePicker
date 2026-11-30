@@ -1,5 +1,8 @@
 # ContextDatePicker 1.0.0-rc.1: handoff
 
+Repository: https://github.com/macluky/ContextDatePicker
+Release: https://github.com/macluky/ContextDatePicker/releases/tag/1.0.0-rc.1
+
 Release candidate, not 1.0.0: the usability test and the native-speaker translation reviews are still open (see "Left for humans").
 
 ## What was built
