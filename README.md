@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/hero.png" alt="ContextDatePicker: a date of birth sheet opening on the 1990s, in light and dark mode" width="720">
+  <img src="docs/images/hero.png" alt="ContextDatePicker: the closed field, then a date of birth sheet opening on the 1990s, then the day step" width="720">
 </p>
 
 <h1 align="center">ContextDatePicker</h1>
