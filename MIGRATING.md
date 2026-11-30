@@ -16,4 +16,23 @@ Without `picker.context`, the view embeds a real `UIDatePicker`, so behaviour is
 picker.context = .birthDate(minimumAge: 18)
 ```
 
-<!-- M7: verify every row against the shipped API and add anything the build revealed. -->
+## What carries over
+
+`date`, `minimumDate`, `maximumDate`, `datePickerMode`, `preferredDatePickerStyle`, `locale`, `calendar`, `timeZone` and `setDate(_:animated:)` exist with the same types. Target-action works: the control sends `.valueChanged` when the user confirms a date.
+
+## What behaves differently
+
+- **Only `.date` mode uses the context picker.** `.time`, `.dateAndTime` and `.countDownTimer` embed a real `UIDatePicker`, as does a non-Gregorian `calendar`.
+- **`preferredDatePickerStyle`:** with a context, `.inline` shows the grid in your layout and every other style shows a field that opens a sheet. Without a context the style goes to the embedded `UIDatePicker`.
+- **`.valueChanged` fires on confirmation,** not on every notch: after Done in the sheet, or after the day tap in the inline grid.
+- **It is not a `UIDatePicker`,** so it cannot be passed where a `UIDatePicker` is required.
+
+## New properties
+
+```swift
+picker.context = .birthDate(minimumAge: 18)
+picker.text = ContextDatePickerText(footer: "…", unavailableReason: "…")   // optional wording overrides
+picker.selectionColor = .systemIndigo                                      // optional
+```
+
+Set `minimumDate` and `maximumDate` as before; the picker intersects them with the context window. If they do not overlap, the context window wins.

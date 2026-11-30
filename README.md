@@ -58,13 +58,13 @@ flowchart LR
 In Xcode: **File › Add Package Dependencies…** and paste:
 
 ```
-https://github.com/<owner>/ContextDatePicker
+https://github.com/macluky/ContextDatePicker
 ```
 
 Or in `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/<owner>/ContextDatePicker", from: "1.0.0")
+.package(url: "https://github.com/macluky/ContextDatePicker", from: "1.0.0")
 ```
 
 ### 2. Swap one word (SwiftUI)
@@ -133,7 +133,7 @@ Without a context, or on the fallback paths, the system `DatePicker` is shown an
 
 Only **two** strings need translating: the footer ("You must be 18 or older.") and the reason VoiceOver gives for dates you can't pick. Everything else comes from your own label, iOS itself or the user's locale: month and weekday names, the first day of the week, date order, and Cancel and Done.
 
-Both strings ship for every language iOS supports. They are machine translations, marked **unreviewed** until a native speaker approves them; [help us review yours](CONTRIBUTING.md#translations).
+Both strings ship for the 34 languages in [docs/LANGUAGES.md](docs/LANGUAGES.md). They are machine translations, marked **needs review** until a native speaker approves them; [help us review yours](CONTRIBUTING.md#translations).
 
 **Your own wording:** add these keys to your app's String Catalog and the picker uses them:
 
@@ -144,10 +144,10 @@ Both strings ship for every language iOS supports. They are machine translations
 
 ### A build warning for missing languages
 
-Add the `ContextDatePickerLocalizationCheck` plugin to your app target. On every build it compares your app's languages with the picker's and warns about any gap:
+Add the `ContextDatePickerLocalizationCheck` plugin to your app target. On every build it compares the languages in your app's String Catalogs and `.lproj` folders with the picker's (plus your own two keys) and warns once per missing language:
 
 ```
-warning: ContextDatePicker has no 'fy' (Frisian) translation for 'footer' and 'unavailableReason'.
+warning: ContextDatePicker has no translation for 'fy'. Add the keys ContextDatePicker.footer and ContextDatePicker.unavailableReason to your Localizable.xcstrings, or add "fy" to "ignore" in ContextDatePicker.json.
 ```
 
 Silence a known gap or make it fail release builds with `ContextDatePicker.json` in your app target:
@@ -160,10 +160,10 @@ If a language is still missing at runtime, the footer is hidden rather than show
 
 ## Accessibility and dark mode
 
-- **VoiceOver:** each step is one adjustable element. Swipe up or down to change by one, and use the rotor to change by decade. Dates you can't pick are announced with the reason.
+- **VoiceOver:** each step is one adjustable element. Swipe up or down to change by one and double-tap to take it. A "Decade" rotor pages the year grid (the rotor is not yet verified on a device). Dates you can't pick are announced with the reason.
 - **Dynamic Type up to AX5:** grids reflow, tap targets stay at least 44 × 44 pt, and the sheet scrolls at large sizes.
 - **Reduce Motion and Increase Contrast** are respected.
-- **Dark mode:** every colour is a system colour, so it follows the device. Selected dates keep at least 4.5:1 contrast in both modes.
+- **Dark mode:** it follows the device. Selected dates use a package colour (`ContextSelection`, override with `.contextDatePickerSelectionColor(_:)`) with white text at 4.5:1 or better in both modes; everything else is a system colour.
 
 ## FAQ
 

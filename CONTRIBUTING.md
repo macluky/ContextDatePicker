@@ -12,11 +12,13 @@ ContextDatePicker has only two translatable strings, so reviewing a language tak
 4. Fix what reads wrong, then mark the entries **Reviewed**.
 5. Open a pull request titled `Review: <language>`. Say whether you are a native speaker.
 
-Adding a language: add both keys with all plural forms Xcode lists, add the language to `docs/LANGUAGES.md`, and run `swift test --filter CatalogCompletenessTests`.
+Adding a language: add the language to `docs/LANGUAGES.md` and to `scripts/gen-catalog.py` (or edit the catalog by hand), then run `swift test --filter CatalogCompletenessTests`. It fails when a key or plural category is missing for any listed language.
 
 ## Code
 
 - Swift 6, strict concurrency, no third-party dependencies in `Package.swift`.
-- Run `swift test` (Core and tools) and the Demo scheme tests (`cd Demo && xcodegen && xcodebuild test -scheme Demo …`) before opening a pull request.
+- Run `swift test` (Core and the localization tool), the package's iOS tests (`xcodebuild test -scheme ContextDatePicker-Package -destination 'platform=iOS Simulator,name=iPhone 17 Pro'`) and the Demo tests (`cd Demo && xcodegen && xcodebuild test -scheme Demo -destination 'platform=iOS Simulator,name=iPhone 17 Pro'`) before opening a pull request. Add `-skipPackagePluginValidation` to the Demo build.
+- To keep CPU use down on a laptop, prefix with `nice -n 15` and add `-jobs 4 -parallel-testing-enabled NO`.
+- Re-record snapshots with `TEST_RUNNER_SNAPSHOT_TESTING_RECORD=all`, then run once more to confirm they match.
 - Behaviour changes need a test. UI changes need updated snapshots in light and dark.
 - Decisions that change behaviour go in `DECISIONS.md`.
