@@ -18,6 +18,7 @@ struct PickerCell: View {
 
     @Environment(\.cdpSelectionColor) private var overrideColor
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorSchemeContrast) private var contrast
 
     private var selectionColor: Color { overrideColor ?? Color("ContextSelection", bundle: .module) }
 
@@ -43,8 +44,8 @@ struct PickerCell: View {
     private var textColor: Color {
         switch kind {
         case .selected: return .white
-        case .edge: return Color(.secondaryLabel)
-        case .disabled: return Color(.tertiaryLabel)
+        case .edge: return contrast == .increased ? Color(.label) : Color(.secondaryLabel)
+        case .disabled: return contrast == .increased ? Color(.secondaryLabel) : Color(.tertiaryLabel)
         default: return Color(.label)
         }
     }
@@ -55,7 +56,7 @@ struct PickerCell: View {
         switch kind {
         case .selected: shape.fill(selectionColor)
         case .disabled: Color.clear
-        default: shape.fill(Color(.secondarySystemFill))
+        default: shape.fill(Color(contrast == .increased ? .tertiarySystemFill : .secondarySystemFill))
         }
     }
 
@@ -80,6 +81,7 @@ struct PickerContent: View {
     @Environment(\.cdpText) private var textOverrides
     /// True while a horizontal swipe is in progress, so the touch-up doesn't also tap a cell.
     @State private var isSwiping = false
+    @Namespace private var rotorSpace
 
     private var state: PickerState { model.state }
 
@@ -90,6 +92,7 @@ struct PickerContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            adjustableElement
             if allowsTyping { typedField }
             breadcrumb
             if state.leapDayMoved { leapNotice }
@@ -101,6 +104,56 @@ struct PickerContent: View {
             footer
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: state.step)
+    }
+
+    // MARK: VoiceOver
+
+    /// One adjustable element per step, first in reading order. Swipe up/down changes the value,
+    /// double-tap takes it and moves on. The grid cells stay reachable for Switch and Voice Control.
+    private var adjustableElement: some View {
+        let value: String
+        let label: String
+        switch state.step {
+        case .year:
+            value = number(model.adjustableValue)
+            label = "\(number(state.decade)) – \(number(state.decade + 9))"
+        case .month:
+            value = model.calendar.standaloneMonthSymbols[model.adjustableValue - 1]
+            label = number(state.year ?? state.anchorYear)
+        default:
+            value = number(model.adjustableValue)
+            label = "\(model.calendar.standaloneMonthSymbols[(state.month ?? state.anchorMonth) - 1]) \(number(state.year ?? state.anchorYear))"
+        }
+        return Color.clear
+            .frame(height: 1)
+            .accessibilityElement()
+            .accessibilityLabel(label)
+            .accessibilityValue(value)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: model.adjust(by: 1)
+                case .decrement: model.adjust(by: -1)
+                @unknown default: break
+                }
+            }
+            .accessibilityAction { model.commitAdjustment(); onPick() }
+            .accessibilitySortPriority(10)
+            .accessibilityIdentifier("cdp.adjustable")
+    }
+
+    /// Label for a disabled cell: the title plus the localized reason, when the date is too recent.
+    private func disabledLabel(_ title: String, tooRecent: Bool) -> String {
+        guard tooRecent, let age = state.resolved.minimumAge, age > 0,
+              let reason = textOverrides.unavailableReason.map({ String(localized: $0) })
+                ?? PickerText.string(.unavailableReason, age: age, locale: model.locale)
+        else { return title } // SwiftUI adds the "dimmed" trait to disabled buttons.
+        return "\(title), \(reason)"
+    }
+
+    private func isAfterWindow(year y: Int, month m: Int = 1, day d: Int = 1) -> Bool {
+        guard let date = model.calendar.date(from: DateComponents(year: y, month: m, day: d)) else { return false }
+        return date > state.resolved.window.upperBound
     }
 
     // MARK: Pieces
@@ -188,10 +241,21 @@ struct PickerContent: View {
             }
             LazyVGrid(columns: columns, spacing: 8) {
                 ForEach(state.yearCells) { cell in
-                    PickerCell(title: number(cell.year), kind: kind(for: cell), id: "cdp.year.\(cell.year)") {
+                    PickerCell(title: number(cell.year), kind: kind(for: cell), id: "cdp.year.\(cell.year)",
+                               accessibilityLabel: cell.isEnabled ? nil
+                                   : disabledLabel(number(cell.year), tooRecent: isAfterWindow(year: cell.year))) {
                         guard !isSwiping else { return }
                         model.selectYear(cell.year)
                         onPick()
+                    }
+                    .accessibilityRotorEntry(id: cell.year, in: rotorSpace)
+                }
+            }
+            .accessibilityRotor("Decade") {
+                ForEach(decades, id: \.self) { decade in
+                    AccessibilityRotorEntry("\(number(decade)) – \(number(decade + 9))",
+                                            id: max(decade, firstEnabledYear), in: rotorSpace) {
+                        model.showDecade(of: decade)
                     }
                 }
             }
@@ -213,6 +277,15 @@ struct PickerContent: View {
         }
     }
 
+    private var decades: [Int] {
+        let lo = state.resolved.window.lowerBound, hi = state.resolved.window.upperBound
+        let first = model.calendar.component(.year, from: lo) / 10 * 10
+        let last = model.calendar.component(.year, from: hi) / 10 * 10
+        return Array(stride(from: first, through: last, by: 10))
+    }
+
+    private var firstEnabledYear: Int { model.calendar.component(.year, from: state.resolved.window.lowerBound) }
+
     private func kind(for cell: YearCell) -> PickerCell.Kind {
         if !cell.isEnabled { return .disabled }
         if cell.year == state.year { return .selected }
@@ -226,8 +299,10 @@ struct PickerContent: View {
             Image(systemName: symbol)
                 .font(.title3.weight(.semibold))
                 .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
+        .frame(minWidth: 44, minHeight: 44)
         .disabled(!enabled)
         .foregroundColor(enabled ? .accentColor : Color(.tertiaryLabel))
         .accessibilityIdentifier(id)
@@ -244,7 +319,10 @@ struct PickerContent: View {
                            kind: !state.isMonthEnabled(year: y, month: m) ? .disabled
                                 : (state.month == m ? .selected : .normal),
                            height: 56, font: .body, id: "cdp.month.\(m)",
-                           accessibilityLabel: model.calendar.standaloneMonthSymbols[m - 1]) {
+                           accessibilityLabel: state.isMonthEnabled(year: y, month: m)
+                               ? model.calendar.standaloneMonthSymbols[m - 1]
+                               : disabledLabel(model.calendar.standaloneMonthSymbols[m - 1],
+                                               tooRecent: isAfterWindow(year: y, month: m))) {
                     model.selectMonth(m)
                     onPick()
                 }
@@ -276,7 +354,9 @@ struct PickerContent: View {
                     PickerCell(title: number(d),
                                kind: !state.isDayEnabled(year: y, month: m, day: d) ? .disabled
                                     : (state.day == d ? .selected : .normal),
-                               height: 44, circle: true, font: .body, id: "cdp.day.\(d)") {
+                               height: 44, circle: true, font: .body, id: "cdp.day.\(d)",
+                               accessibilityLabel: state.isDayEnabled(year: y, month: m, day: d) ? nil
+                                   : disabledLabel(number(d), tooRecent: isAfterWindow(year: y, month: m, day: d))) {
                         model.selectDay(d)
                         onPick()
                     }

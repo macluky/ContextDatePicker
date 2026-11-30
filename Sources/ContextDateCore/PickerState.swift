@@ -117,6 +117,11 @@ public struct PickerState: Sendable, Hashable {
     public var canGoToPreviousDecade: Bool { decade > lowerYear / 10 * 10 }
     public var canGoToNextDecade: Bool { decade < upperYear / 10 * 10 }
 
+    /// Pages to the decade that holds `year` (clamped to the window).
+    public mutating func showDecade(of year: Int) {
+        decade = PickerState.decade(of: year, lower: lowerYear, upper: upperYear)
+    }
+
     public mutating func nextDecade() { if canGoToNextDecade { decade += 10 } }
     public mutating func previousDecade() { if canGoToPreviousDecade { decade -= 10 } }
 

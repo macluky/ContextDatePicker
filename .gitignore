@@ -5,3 +5,4 @@ xcuserdata/
 DerivedData/
 .swiftpm/
 *.xcodeproj
+Demo/DemoSnapshotTests/__Snapshots__/PresetSnapshotTests/presets.*

@@ -42,6 +42,8 @@ targets:
     dependencies:
       - target: Demo
       - package: SnapshotTesting
+      - package: ContextDatePicker
+        product: ContextDatePicker
     settings:
       base:
         SWIFT_VERSION: "6.0"
