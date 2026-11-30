@@ -1,5 +1,6 @@
 import SwiftUI
 import ContextDatePicker
+import ContextDatePickerUIKit
 
 @main
 struct DemoApp: App {
@@ -30,7 +31,7 @@ struct DemoRoot: View {
 enum Screens {
     static let all = [
         "birth18", "birth0", "birth18-inline", "birth18-typed", "birth18-existing", "birth18-optional",
-        "birth18-components", "document", "card", "historical", "native", "japanese", "hour-minute",
+        "birth18-components", "uikit", "uikit-inline", "uikit-native", "document", "card", "historical", "native", "japanese", "hour-minute",
         "probe-compact", "probe-graphical", "probe-wheel", "probe-native",
         "probe-ctx-inline", "probe-ctx-compact", "probe-ctx-sheet",
     ]
@@ -65,7 +66,11 @@ struct ScreenView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Form { picker.environment(\.calendar, calendar) }
+            if name.hasPrefix("uikit") {
+                VStack { picker.environment(\.calendar, calendar).padding(); Spacer() }
+            } else {
+                Form { picker.environment(\.calendar, calendar) }
+            }
             Text(valueText)
                 .font(.footnote)
                 .padding()
@@ -114,6 +119,9 @@ struct ScreenView: View {
         case "birth18-components":
             ContextDatePicker("Date of birth", selection: $components, displayedComponents: .date)
                 .datePickerContext(.birthDate(minimumAge: 18, now: now))
+        case "uikit", "uikit-inline", "uikit-native":
+            UIKitPicker(date: $date, inline: name == "uikit-inline", native: name == "uikit-native", now: now)
+                .frame(maxWidth: .infinity)
         case "document":
             ContextDatePicker("Expiry date", selection: $date, displayedComponents: .date)
                 .datePickerContext(.documentExpiry(years: 10, now: now))
@@ -160,5 +168,33 @@ struct ScreenView: View {
         ContextDatePicker(selection: $date, displayedComponents: .date) { Text("Date of birth") }
             .datePickerContext(.birthDate(minimumAge: 18))
             .datePickerStyle(style)
+    }
+}
+
+/// The UIKit control, hosted in SwiftUI so the same screens and value label work for UI tests.
+struct UIKitPicker: UIViewRepresentable {
+    @Binding var date: Date
+    let inline: Bool
+    let native: Bool
+    let now: Date?
+
+    func makeUIView(context: Context) -> ContextDatePickerView {
+        let view = ContextDatePickerView()
+        view.calendar = Screens.fixedNow ? Screens.amsterdam : .current
+        view.datePickerMode = .date
+        if !native { view.context = .birthDate(minimumAge: 18, now: now) }
+        if inline { view.preferredDatePickerStyle = .inline }
+        view.date = date
+        view.addAction(UIAction { [weak view] _ in if let view { date = view.date } }, for: .valueChanged)
+        view.accessibilityIdentifier = "uikit.picker"
+        return view
+    }
+
+    func updateUIView(_ view: ContextDatePickerView, context: Context) {}
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: ContextDatePickerView, context: Context) -> CGSize? {
+        let width = proposal.width ?? 340
+        let fitted = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+        return CGSize(width: width, height: max(fitted.height, 44))
     }
 }

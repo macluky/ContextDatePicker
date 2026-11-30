@@ -94,6 +94,7 @@ struct FieldPicker<Label: View>: View {
                 Spacer()
                 pill.accessibilityHidden(true)
             }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityValue(current.map { DateText.medium($0, calendar: calendar, locale: locale) } ?? "")
