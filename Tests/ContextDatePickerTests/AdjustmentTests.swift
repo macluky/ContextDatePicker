@@ -47,6 +47,31 @@ struct AdjustmentTests {
         #expect(m.adjustableValue == 1915)
     }
 
+    @Test func defaultValueIsNeverADisabledDate() {
+        let m = model()
+        for _ in 0..<200 { m.adjust(by: -1) }
+        m.commitAdjustment() // 1915, the window starts on 29 November
+        #expect(m.state.step == .month)
+        for _ in 0..<12 { m.adjust(by: -1) }
+        m.commitAdjustment() // November
+        #expect(m.state.step == .day)
+        #expect(m.adjustableValue == 29) // not 1, which is before the window
+        m.commitAdjustment()
+        #expect(m.state.isComplete)
+        #expect(m.state.selectedDate == cal.date(from: DateComponents(year: 1915, month: 11, day: 29)))
+    }
+
+    @Test func typingClearsAStaleAdjustment() {
+        let m = model()
+        m.adjust(by: -1) // provisional year on the year step
+        #expect(m.provisional != nil)
+        m.typedText = "1987"
+        m.typedTextChanged()
+        #expect(m.state.step == .month)
+        #expect(m.provisional == nil)
+        #expect((1...12).contains(m.adjustableValue)) // would index month names with the stale year
+    }
+
     @Test func disabledMonthsAndDaysAreSkipped() {
         let m = model()
         for _ in 0..<100 { m.adjust(by: 1) }

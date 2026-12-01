@@ -34,11 +34,21 @@ final class ContextDatePickerModel: ObservableObject {
     /// The value shown by the adjustable element for the current step.
     var adjustableValue: Int {
         if let provisional { return provisional }
+        let preferred: Int
         switch state.step {
-        case .year: return state.year ?? state.anchorYear
-        case .month: return state.month ?? state.anchorMonth
-        default: return state.day ?? min(1, state.daysInMonth(year: adjustYear, month: adjustMonth))
+        case .year: preferred = state.year ?? state.anchorYear
+        case .month: preferred = state.month ?? state.anchorMonth
+        default: preferred = state.day ?? 1
         }
+        return nearestEnabled(to: preferred)
+    }
+
+    /// `value` if it can be picked, otherwise the next enabled value (or the last one), so that
+    /// announcing and activating the element never lands on a disabled date.
+    private func nearestEnabled(to value: Int) -> Int {
+        let options = adjustableOptions
+        if options.isEmpty || options.contains(value) { return value }
+        return options.first(where: { $0 > value }) ?? options.last ?? value
     }
 
     private var adjustYear: Int { state.year ?? state.anchorYear }
@@ -80,6 +90,8 @@ final class ContextDatePickerModel: ObservableObject {
     }
 
     func typedTextChanged() {
+        // Typing can change the step, so a VoiceOver value from the old step is stale.
+        provisional = nil
         state.applyTyped(typedText, locale: locale)
     }
 }
