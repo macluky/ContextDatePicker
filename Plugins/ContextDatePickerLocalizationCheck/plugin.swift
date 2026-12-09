@@ -25,11 +25,29 @@ struct ContextDatePickerLocalizationCheck: BuildToolPlugin {
             outputFiles: [stamp])
     }
 
+    /// The target's catalogs, `.lproj` folders and config. Handing them over as input files makes the
+    /// build system re-run the check when any of them changes; without them the stamp stays fresh and
+    /// a newly added language is never checked.
+    private func localizationFiles(in directory: URL) -> [URL] {
+        guard let enumerator = FileManager.default.enumerator(at: directory, includingPropertiesForKeys: nil,
+                                                              options: [.skipsHiddenFiles]) else { return [] }
+        var found: [URL] = []
+        for case let url as URL in enumerator {
+            if url.pathComponents.contains(where: { $0 == ".build" || $0 == "DerivedData" }) { continue }
+            let inLproj = url.deletingLastPathComponent().pathExtension == "lproj"
+            if url.pathExtension == "xcstrings" || url.lastPathComponent == "ContextDatePicker.json" || inLproj {
+                found.append(url)
+            }
+        }
+        return found
+    }
+
     func createBuildCommands(context: PluginContext, target: Target) async throws -> [Command] {
         guard let module = target as? SourceModuleTarget else { return [] }
         let tool = try context.tool(named: "LocalizationCheckTool")
+        let directory = URL(fileURLWithPath: module.directory.string)
         return [command(tool: tool, work: context.pluginWorkDirectory, name: target.name,
-                        appDir: URL(fileURLWithPath: module.directory.string), files: [])]
+                        appDir: directory, files: localizationFiles(in: directory))]
     }
 }
 
