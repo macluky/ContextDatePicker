@@ -1,9 +1,15 @@
-# ContextDatePicker 1.0.0-rc.1: handoff
+# ContextDatePicker 1.0.0-rc.2: handoff
 
 Repository: https://github.com/macluky/ContextDatePicker
-Release: https://github.com/macluky/ContextDatePicker/releases/tag/1.0.0-rc.1
+Release: https://github.com/macluky/ContextDatePicker/releases/tag/1.0.0-rc.2
 
 Release candidate, not 1.0.0: the usability test and the native-speaker translation reviews are still open (see "Left for humans").
+
+## Changes since rc.1
+
+- **VoiceOver adjustment:** the adjustable element never announces or commits a disabled date (it starts at the nearest enabled value), and typing a date clears a stale VoiceOver value from the previous step. Two new tests in `AdjustmentTests`.
+- **Build plugin (SwiftPM):** the app target's `.xcstrings`, `.lproj` folders and `ContextDatePicker.json` are now plugin inputs, so the check re-runs when they change. Checked on a fixture package: warning appears, disappears when the keys are added, returns when removed.
+- Not re-run after these changes: the Demo UI and snapshot suites (results below are from rc.1). The accessibility UI tests read the adjustable element's value, so re-run them before 1.0.0.
 
 ## What was built
 
@@ -19,9 +25,9 @@ Release candidate, not 1.0.0: the usability test and the native-speaker translat
 | Suite | Result |
 | --- | --- |
 | `swift test` Core + localization tool + catalog completeness | 42 tests pass |
-| Package iOS tests (`ContextDatePicker-Package`): text lookup in 11 languages, VoiceOver adjustment | 7 tests pass |
-| Demo UI tests (flow 14, style probe 4, accessibility 4, UIKit 3, screenshots 2) | 27 tests pass |
-| Demo snapshot tests (5 presets × light/dark × en/nl/ar × default/AX5) | 5 tests, 60 images, pass |
+| Package iOS tests (`ContextDatePicker-Package`): text lookup in 11 languages, VoiceOver adjustment | 9 tests pass (rc.2) |
+| Demo UI tests (flow 14, style probe 4, accessibility 4, UIKit 3, screenshots 2) | 27 tests pass (rc.1) |
+| Demo snapshot tests (5 presets × light/dark × en/nl/ar × default/AX5) | 5 tests, 60 images, pass (rc.1) |
 | `xcodebuild docbuild` | succeeds |
 | Demo build with the plugin and a `fy` localization | exactly 1 warning |
 
