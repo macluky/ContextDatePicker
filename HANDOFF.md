@@ -9,7 +9,7 @@ Release candidate, not 1.0.0: the usability test and the native-speaker translat
 
 - **VoiceOver adjustment:** the adjustable element never announces or commits a disabled date (it starts at the nearest enabled value), and typing a date clears a stale VoiceOver value from the previous step. Two new tests in `AdjustmentTests`.
 - **Build plugin (SwiftPM):** the app target's `.xcstrings`, `.lproj` folders and `ContextDatePicker.json` are now plugin inputs, so the check re-runs when they change. Checked on a fixture package: warning appears, disappears when the keys are added, returns when removed.
-- Not re-run after these changes: the Demo UI and snapshot suites (results below are from rc.1). The accessibility UI tests read the adjustable element's value, so re-run them before 1.0.0.
+- Demo suites re-run on 2026-12-09 (iOS 26.5, iPhone 17 Pro): UI tests 26 of 27 passed on the full run; the one failure, `AccessibilityTests.testAdjustableElementPerStep` (sheet did not appear in time), passed when re-run alone, so it looks flaky. **Snapshot tests: 24 of 60 images do not match** (all of `testDocument`, parts of `testCard`). Likely cause, not yet confirmed: the snapshot host uses `Date()`, and the references were recorded on a different day. Fix by pinning the date in `PresetSnapshotTests`, then re-record.
 
 ## What was built
 
@@ -26,8 +26,8 @@ Release candidate, not 1.0.0: the usability test and the native-speaker translat
 | --- | --- |
 | `swift test` Core + localization tool + catalog completeness | 42 tests pass |
 | Package iOS tests (`ContextDatePicker-Package`): text lookup in 11 languages, VoiceOver adjustment | 9 tests pass (rc.2) |
-| Demo UI tests (flow 14, style probe 4, accessibility 4, UIKit 3, screenshots 2) | 27 tests pass (rc.1) |
-| Demo snapshot tests (5 presets × light/dark × en/nl/ar × default/AX5) | 5 tests, 60 images, pass (rc.1) |
+| Demo UI tests (flow 14, style probe 4, accessibility 4, UIKit 3, screenshots 2) | 27 tests: 26 pass, 1 flaky (passes alone) |
+| Demo snapshot tests (5 presets × light/dark × en/nl/ar × default/AX5) | 5 tests, 60 images: **24 fail** (see above) |
 | `xcodebuild docbuild` | succeeds |
 | Demo build with the plugin and a `fy` localization | exactly 1 warning |
 
