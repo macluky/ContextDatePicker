@@ -1,12 +1,13 @@
-# ContextDatePicker 1.0.0-rc.2: handoff
+# ContextDatePicker 1.0.0-rc.3: handoff
 
 Repository: https://github.com/macluky/ContextDatePicker
-Release: https://github.com/macluky/ContextDatePicker/releases/tag/1.0.0-rc.2
+Release: https://github.com/macluky/ContextDatePicker/releases/tag/1.0.0-rc.3
 
 Release candidate, not 1.0.0: the usability test and the native-speaker translation reviews are still open (see "Left for humans").
 
 ## Changes since rc.1
 
+- **rc.3** adds no library changes over rc.2: the snapshot host date is pinned, the 24 stale snapshot images are re-recorded, and `HANDOFF.md` records the Demo re-run.
 - **VoiceOver adjustment:** the adjustable element never announces or commits a disabled date (it starts at the nearest enabled value), and typing a date clears a stale VoiceOver value from the previous step. Two new tests in `AdjustmentTests`.
 - **Build plugin (SwiftPM):** the app target's `.xcstrings`, `.lproj` folders and `ContextDatePicker.json` are now plugin inputs, so the check re-runs when they change. Checked on a fixture package: warning appears, disappears when the keys are added, returns when removed.
 - Demo suites re-run on 2026-12-09 (iOS 26.5, iPhone 17 Pro): UI tests 26 of 27 passed on the full run; the one failure, `AccessibilityTests.testAdjustableElementPerStep` (sheet did not appear in time), passed when re-run alone, so it looks flaky. Snapshot tests first showed 24 of 60 mismatches because the snapshot host started from `Date()`; it now starts from the pinned date 2026-11-28, the 24 affected images were re-recorded, and the suite passes (60 images, 0 failures).
