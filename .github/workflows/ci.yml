@@ -43,5 +43,13 @@ jobs:
       - name: UI, snapshot and style-probe tests
         run: |
           cd Demo
+          export TEST_RUNNER_SNAPSHOT_ARTIFACTS="$RUNNER_TEMP/snapshot-failures"
           xcodebuild test -scheme Demo -skipPackagePluginValidation \
             -destination "platform=iOS Simulator,name=iPhone 16,OS=${{ matrix.os }}"
+      - name: Upload snapshot failures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snapshot-failures-${{ matrix.os }}
+          path: ${{ runner.temp }}/snapshot-failures
+          if-no-files-found: ignore

@@ -75,7 +75,10 @@ final class PresetSnapshotTests: XCTestCase {
                         UITraitCollection(layoutDirection: rtl ? .rightToLeft : .leftToRight),
                     ])
                     let name = "\(lang)-\(dark ? "dark" : "light")-\(ax5 ? "ax5" : "default")"
-                    assertSnapshot(of: vc, as: .image(on: .iPhone13, precision: 0.99, perceptualPrecision: 0.97, traits: traits), named: name, testName: testName)
+                    // AX5 text wraps a little differently between iOS point releases, so those images get more slack.
+                    let precision: Float = ax5 ? 0.95 : 0.99
+                    let perceptual: Float = ax5 ? 0.9 : 0.97
+                    assertSnapshot(of: vc, as: .image(on: .iPhone13, precision: precision, perceptualPrecision: perceptual, traits: traits), named: name, testName: testName)
                 }
             }
         }
