@@ -168,14 +168,27 @@ final class PickerFlowTests: XCTestCase {
         }
     }
 
+    /// Waits until the element exists and has stopped moving, then taps it.
+    private func tapWhenSettled(_ element: XCUIElement) {
+        XCTAssertTrue(element.waitForExistence(timeout: 10))
+        var last = element.frame
+        for _ in 0..<20 {
+            Thread.sleep(forTimeInterval: 0.25)
+            let now = element.frame
+            if now == last && element.isHittable { break }
+            last = now
+        }
+        element.tap()
+    }
+
     func testOptionalAndComponentsBindings() {
         for screen in ["birth18-optional", "birth18-components"] {
             let app = launch(screen)
             XCTAssertEqual(value(app), "none")
             openSheet(app)
             pickYear1987(app)
-            app.buttons["cdp.month.3"].tap()
-            app.buttons["cdp.day.14"].tap()
+            tapWhenSettled(app.buttons["cdp.month.3"]) // the grid slides in; an early tap can hit a neighbour
+            tapWhenSettled(app.buttons["cdp.day.14"])
             app.buttons["cdp.done"].tap()
             XCTAssertEqual(value(app), "1987-03-14", screen)
             app.terminate()
