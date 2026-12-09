@@ -33,7 +33,12 @@ final class PresetSnapshotTests: XCTestCase {
         let title: String
         let context: DatePickerContext
         let calendar: Calendar
-        @State private var date = Date()
+        let now: Date
+        @State private var date: Date
+        init(title: String, context: DatePickerContext, calendar: Calendar, now: Date) {
+            self.title = title; self.context = context; self.calendar = calendar; self.now = now
+            _date = State(initialValue: now) // pinned: Date() would change the images every day
+        }
         var body: some View {
             // A ScrollView, not a Form: Form's list loops in layout at AX5 inside a snapshot host.
             ScrollView {
@@ -60,7 +65,7 @@ final class PresetSnapshotTests: XCTestCase {
             for dark in [false, true] {
                 for ax5 in [false, true] {
                     let rtl = lang == "ar"
-                    let view = Host(title: title, context: ctx, calendar: amsterdam)
+                    let view = Host(title: title, context: ctx, calendar: amsterdam, now: now)
                         .environment(\.locale, Locale(identifier: localeID))
                         .environment(\.layoutDirection, rtl ? .rightToLeft : .leftToRight)
                     let vc = UIHostingController(rootView: view)
