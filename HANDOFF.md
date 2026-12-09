@@ -7,6 +7,7 @@ Release candidate, not 1.0.0: the usability test and the native-speaker translat
 
 ## Changes since rc.1
 
+- **After rc.3:** CI now runs and is green (see "Known limits"); the flaky Demo UI taps are fixed. No library changes.
 - **rc.3** adds no library changes over rc.2: the snapshot host date is pinned, the 24 stale snapshot images are re-recorded, and `HANDOFF.md` records the Demo re-run.
 - **VoiceOver adjustment:** the adjustable element never announces or commits a disabled date (it starts at the nearest enabled value), and typing a date clears a stale VoiceOver value from the previous step. Two new tests in `AdjustmentTests`.
 - **Build plugin (SwiftPM):** the app target's `.xcstrings`, `.lproj` folders and `ContextDatePicker.json` are now plugin inputs, so the check re-runs when they change. Checked on a fixture package: warning appears, disappears when the keys are added, returns when removed.
@@ -45,14 +46,14 @@ Test runs were throttled (`nice`, 4 jobs, one simulator) at the maintainer's req
 - [x] VoiceOver path without the grid: `AdjustmentTests.picksADateUsingOnlyAdjustments` (model level; see limits below).
 - [x] AX5: no target under 44 × 44 pt, grids reflow to two columns: `AccessibilityTests.testAX5GridsReflowAndTargetsAre44pt`, `testDefaultSizeTargetsAre44pt`. No truncation is checked in the AX5 snapshots (the decade label wraps).
 - [x] Dark mode snapshots pass and selection contrast ≥ 4.5:1 in both modes: `PresetSnapshotTests`, `WindowAndColorsTests` (contrast of `#0066CC` and `#0A6CDB` against white).
-- [ ] **Style probe green on the oldest and newest simulators:** green on iOS 26.5, the only runtime installed here. No iOS 16 runtime was available, so the oldest-runtime run is unproven. CI's matrix (`16.4`, `latest`) is the place to prove it.
+- [~] **Style probe green on the oldest and newest simulators:** green in CI on iOS 18.5 and 26.2 (the oldest and newest runtimes the `macos-15` runner ships) and locally on 26.5. Not proven on iOS 16, because neither the runner nor this machine has an iOS 16 runtime.
 - [x] Missing language → exactly one warning; none once covered or ignored; error with `treatMissingAsError`: `CheckerTests` (all five fixtures) and the Demo build (one `fy` warning).
 - [x] Every language in `docs/LANGUAGES.md` has both keys with every plural category: `CatalogCompletenessTests`.
 - [x] README, MIGRATING, CONTRIBUTING, LICENSE, DocC present and checked against the code.
 
 ## Known limits and things not proven
 
-- **CI is untested.** `.github/workflows/ci.yml` has never run. Runner images may not ship an iOS 16.4 runtime, and snapshot images were recorded on iOS 26.5, so other OS versions may need re-recording (the comparison allows small anti-aliasing differences, `perceptualPrecision` 0.97).
+- **CI** (`.github/workflows/ci.yml`) is green on `main`: core, catalog, package-ios, and the Demo UI, snapshot and style-probe suites on iOS 18.5 and 26.2 (run 48410621258). It needed fixes: `@MainActor` on the UI test classes for the runner's Xcode 16.4, a matrix of runtimes the runner has, more tolerance for AX5 snapshots across iOS releases (precision 0.95, perceptual 0.9), and UI taps that wait for the grid to settle. macOS jobs sometimes wait a long time for a runner and are cancelled; re-run them. Snapshot images were recorded on iOS 26.5.
 - **The Decade rotor** is declared but has no automated test. Check it with VoiceOver on a device.
 - **XCUITest cannot drive custom adjustable elements,** so the VoiceOver path is tested at model level, and the UI tests check the element's label and value.
 - **The inline style does not follow later external changes to its binding.** It reads the selection once when it appears.
@@ -76,5 +77,4 @@ Every entry is in [DECISIONS.md](DECISIONS.md). In short:
 1. **Usability test** with 5 participants aged 50+. Pass: faster than the native wheel for at least 4 of 5.
 2. **Native-speaker translation reviews** for the 33 non-English languages (see CONTRIBUTING.md). All are `needs_review`.
 3. Check the **Decade rotor** and the full VoiceOver flow on a real device.
-4. Run CI once, fix the simulator matrix to runtimes the runner has, and re-record snapshots if the OS drift needs it.
-5. Add an iOS 16 runtime locally (about 8 GB) and run the style probe and UI tests on it.
+4. Add an iOS 16 runtime locally (about 8 GB) and run the style probe and UI tests on it.
