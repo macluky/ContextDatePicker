@@ -1,6 +1,7 @@
 import XCTest
 
 /// M3 exit tests. `now` is pinned to 2026-11-28 (`-fixedNow YES`).
+@MainActor
 final class PickerFlowTests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 

@@ -3,6 +3,7 @@ import XCTest
 /// Captures the images used in README.md and the docs (docs/images). Not a pass/fail test of
 /// behaviour; it fails only if a step can't be reached. Output folder: `SCREENSHOT_DIR`
 /// (pass `TEST_RUNNER_SCREENSHOT_DIR=...` to xcodebuild), default /tmp/cdp-shots.
+@MainActor
 final class ScreenshotTests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 

@@ -5,6 +5,7 @@ import XCTest
 /// `.contextDatePickerStyle(_:)`. These tests pin that behaviour:
 ///  - `.datePickerStyle(.compact | .graphical | .wheel)` has no effect on a picker with a context,
 ///  - `.contextDatePickerStyle(.inline)` shows the grid, `.compact` / `.sheet` show the field.
+@MainActor
 final class StyleProbeTests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 

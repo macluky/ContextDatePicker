@@ -3,6 +3,7 @@ import XCTest
 /// M4 UI tests: the VoiceOver element comes first, AX5 layout keeps 44 pt targets.
 /// (The adjust-and-activate path itself is covered by `AdjustmentTests` in the package, because
 /// XCUITest cannot send accessibilityIncrement to a custom adjustable element.)
+@MainActor
 final class AccessibilityTests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 

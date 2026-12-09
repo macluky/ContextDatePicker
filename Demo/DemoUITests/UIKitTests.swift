@@ -1,6 +1,7 @@
 import XCTest
 
 /// M5: the UIKit control mirrors the SwiftUI happy path.
+@MainActor
 final class UIKitTests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
