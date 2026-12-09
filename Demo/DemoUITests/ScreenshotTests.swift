@@ -38,13 +38,13 @@ final class ScreenshotTests: XCTestCase {
         save("\(mode)-year")
 
         app.buttons["cdp.prevDecade"].tap()
-        app.buttons["cdp.year.1987"].tap()
+        app.buttons["cdp.year.1987"].tapWhenSettled()
         XCTAssertTrue(app.buttons["cdp.month.3"].waitForExistence(timeout: 5))
         save("\(mode)-month")
 
-        app.buttons["cdp.month.3"].tap()
+        app.buttons["cdp.month.3"].tapWhenSettled()
         XCTAssertTrue(app.buttons["cdp.day.14"].waitForExistence(timeout: 5))
-        app.buttons["cdp.day.14"].tap()
+        app.buttons["cdp.day.14"].tapWhenSettled()
         save("\(mode)-day")
 
         app.buttons["cdp.done"].tap()

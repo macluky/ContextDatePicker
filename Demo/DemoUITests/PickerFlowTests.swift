@@ -62,8 +62,8 @@ final class PickerFlowTests: XCTestCase {
         let app = launch("birth18")
         openSheet(app)
         pickYear1987(app)
-        app.buttons["cdp.month.3"].tap()
-        app.buttons["cdp.day.14"].tap()
+        app.buttons["cdp.month.3"].tapWhenSettled()
+        app.buttons["cdp.day.14"].tapWhenSettled()
         XCTAssertTrue(app.buttons["cdp.done"].isEnabled)
         app.buttons["cdp.done"].tap()
         XCTAssertEqual(value(app), "1987-03-14")
@@ -72,7 +72,7 @@ final class PickerFlowTests: XCTestCase {
     func testCancelKeepsValue() {
         let app = launch("birth18-existing")
         openSheet(app)
-        app.buttons["cdp.day.20"].tap()
+        app.buttons["cdp.day.20"].tapWhenSettled()
         app.buttons["cdp.cancel"].tap()
         XCTAssertEqual(value(app), "1987-03-14")
     }
@@ -81,7 +81,7 @@ final class PickerFlowTests: XCTestCase {
         let app = launch("birth18")
         openSheet(app)
         pickYear1987(app)
-        app.buttons["cdp.month.3"].tap()
+        app.buttons["cdp.month.3"].tapWhenSettled()
         app.buttons["cdp.breadcrumb.month"].tap()
         XCTAssertTrue(app.buttons["cdp.month.3"].waitForExistence(timeout: 5))
         app.buttons["cdp.breadcrumb.year"].tap()
@@ -94,10 +94,10 @@ final class PickerFlowTests: XCTestCase {
         app.buttons["cdp.nextDecade"].tap()
         XCTAssertFalse(app.buttons["cdp.year.2009"].isEnabled)
         XCTAssertTrue(app.buttons["cdp.year.2008"].isEnabled)
-        app.buttons["cdp.year.2008"].tap()
+        app.buttons["cdp.year.2008"].tapWhenSettled()
         XCTAssertFalse(app.buttons["cdp.month.12"].isEnabled)
         XCTAssertTrue(app.buttons["cdp.month.11"].isEnabled)
-        app.buttons["cdp.month.11"].tap()
+        app.buttons["cdp.month.11"].tapWhenSettled()
         XCTAssertTrue(app.buttons["cdp.day.28"].isEnabled)
         XCTAssertFalse(app.buttons["cdp.day.29"].isEnabled)
         XCTAssertFalse(app.buttons["cdp.day.30"].isEnabled)
@@ -153,8 +153,8 @@ final class PickerFlowTests: XCTestCase {
         let app = launch("birth18-inline")
         XCTAssertTrue(app.buttons["cdp.year.1991"].waitForExistence(timeout: 10))
         pickYear1987(app)
-        app.buttons["cdp.month.3"].tap()
-        app.buttons["cdp.day.14"].tap()
+        app.buttons["cdp.month.3"].tapWhenSettled()
+        app.buttons["cdp.day.14"].tapWhenSettled()
         XCTAssertEqual(value(app), "1987-03-14")
     }
 
@@ -168,27 +168,14 @@ final class PickerFlowTests: XCTestCase {
         }
     }
 
-    /// Waits until the element exists and has stopped moving, then taps it.
-    private func tapWhenSettled(_ element: XCUIElement) {
-        XCTAssertTrue(element.waitForExistence(timeout: 10))
-        var last = element.frame
-        for _ in 0..<20 {
-            Thread.sleep(forTimeInterval: 0.25)
-            let now = element.frame
-            if now == last && element.isHittable { break }
-            last = now
-        }
-        element.tap()
-    }
-
     func testOptionalAndComponentsBindings() {
         for screen in ["birth18-optional", "birth18-components"] {
             let app = launch(screen)
             XCTAssertEqual(value(app), "none")
             openSheet(app)
             pickYear1987(app)
-            tapWhenSettled(app.buttons["cdp.month.3"]) // the grid slides in; an early tap can hit a neighbour
-            tapWhenSettled(app.buttons["cdp.day.14"])
+            app.buttons["cdp.month.3"].tapWhenSettled()
+            app.buttons["cdp.day.14"].tapWhenSettled()
             app.buttons["cdp.done"].tap()
             XCTAssertEqual(value(app), "1987-03-14", screen)
             app.terminate()

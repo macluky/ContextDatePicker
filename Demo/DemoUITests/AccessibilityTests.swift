@@ -34,11 +34,11 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertTrue(el.waitForExistence(timeout: 15))
         XCTAssertEqual(el.label, "1990 – 1999")
         XCTAssertEqual(el.value as? String, "1991")
-        app.buttons["cdp.year.1991"].tap()
+        app.buttons["cdp.year.1991"].tapWhenSettled()
         XCTAssertTrue(app.buttons["cdp.month.3"].waitForExistence(timeout: 15))
         XCTAssertEqual(adjustable(app).label, "1991")
         XCTAssertEqual(adjustable(app).value as? String, "November")
-        app.buttons["cdp.month.3"].tap()
+        app.buttons["cdp.month.3"].tapWhenSettled()
         XCTAssertTrue(app.buttons["cdp.day.14"].waitForExistence(timeout: 15))
         XCTAssertEqual(adjustable(app).label, "March 1991")
     }
@@ -71,12 +71,12 @@ final class AccessibilityTests: XCTestCase {
         let a = app.buttons["cdp.year.1989"].frame, b = app.buttons["cdp.year.1990"].frame, c = app.buttons["cdp.year.1991"].frame
         XCTAssertEqual(a.minY, b.minY, accuracy: 2)
         XCTAssertGreaterThan(c.minY, a.minY)
-        app.buttons["cdp.year.1991"].tap()
+        app.buttons["cdp.year.1991"].tapWhenSettled()
         XCTAssertTrue(app.buttons["cdp.month.3"].waitForExistence(timeout: 5))
         check((1...12).map { "cdp.month.\($0)" })
-        app.buttons["cdp.month.3"].tap()
+        app.buttons["cdp.month.3"].tapWhenSettled()
         XCTAssertTrue(app.buttons["cdp.day.14"].waitForExistence(timeout: 5))
-        app.buttons["cdp.day.14"].tap()
+        app.buttons["cdp.day.14"].tapWhenSettled()
         XCTAssertTrue(app.buttons["cdp.done"].isEnabled)
     }
 
@@ -93,8 +93,8 @@ final class AccessibilityTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(f.height / scale, 43.9, id)
             XCTAssertGreaterThanOrEqual(f.width / scale, 43.9, id)
         }
-        app.buttons["cdp.year.1991"].tap()
-        app.buttons["cdp.month.3"].tap()
+        app.buttons["cdp.year.1991"].tapWhenSettled()
+        app.buttons["cdp.month.3"].tapWhenSettled()
         XCTAssertTrue(app.buttons["cdp.day.14"].waitForExistence(timeout: 5))
         XCTAssertGreaterThanOrEqual(app.buttons["cdp.day.14"].frame.height / scale, 43.9)
     }

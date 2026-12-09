@@ -24,9 +24,9 @@ final class UIKitTests: XCTestCase {
         XCTAssertTrue(app.buttons["cdp.done"].waitForExistence(timeout: 10))
         XCTAssertEqual(app.staticTexts["cdp.decadeLabel"].label, "1990 – 1999")
         app.buttons["cdp.prevDecade"].tap()
-        app.buttons["cdp.year.1987"].tap()
-        app.buttons["cdp.month.3"].tap()
-        app.buttons["cdp.day.14"].tap()
+        app.buttons["cdp.year.1987"].tapWhenSettled()
+        app.buttons["cdp.month.3"].tapWhenSettled()
+        app.buttons["cdp.day.14"].tapWhenSettled()
         app.buttons["cdp.done"].tap()
         XCTAssertEqual(value(app), "1987-03-14")
     }
@@ -35,9 +35,9 @@ final class UIKitTests: XCTestCase {
         let app = launch("uikit-inline")
         XCTAssertTrue(app.buttons["cdp.year.1991"].waitForExistence(timeout: 10))
         app.buttons["cdp.prevDecade"].tap()
-        app.buttons["cdp.year.1987"].tap()
-        app.buttons["cdp.month.3"].tap()
-        app.buttons["cdp.day.14"].tap()
+        app.buttons["cdp.year.1987"].tapWhenSettled()
+        app.buttons["cdp.month.3"].tapWhenSettled()
+        app.buttons["cdp.day.14"].tapWhenSettled()
         XCTAssertEqual(value(app), "1987-03-14")
     }
 
