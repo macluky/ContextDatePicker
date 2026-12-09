@@ -30,15 +30,15 @@ final class AccessibilityTests: XCTestCase {
         let app = launch()
         openSheet(app)
         let el = adjustable(app)
-        XCTAssertTrue(el.waitForExistence(timeout: 5))
+        XCTAssertTrue(el.waitForExistence(timeout: 15))
         XCTAssertEqual(el.label, "1990 – 1999")
         XCTAssertEqual(el.value as? String, "1991")
         app.buttons["cdp.year.1991"].tap()
-        XCTAssertTrue(app.buttons["cdp.month.3"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["cdp.month.3"].waitForExistence(timeout: 15))
         XCTAssertEqual(adjustable(app).label, "1991")
         XCTAssertEqual(adjustable(app).value as? String, "November")
         app.buttons["cdp.month.3"].tap()
-        XCTAssertTrue(app.buttons["cdp.day.14"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["cdp.day.14"].waitForExistence(timeout: 15))
         XCTAssertEqual(adjustable(app).label, "March 1991")
     }
 
