@@ -1,7 +1,9 @@
 # Changelog
 
 ## [Unreleased]
-- Demo UI tests tap year, month and day cells only once they have settled; CI is green on iOS 18.5 and 26.2.
+
+## [1.0.0-rc.4] - 2026-12-10
+- No library changes. CI runs and is green on iOS 18.5 and 26.2 (workflow fixed for the runner's Xcode 16.4), Demo UI tests no longer flake on slide transitions, docs updated.
 
 ## [1.0.0-rc.3] - 2026-12-09
 - No library changes. Snapshot host date pinned, 24 stale snapshot images re-recorded, `HANDOFF.md` records the Demo re-run.
