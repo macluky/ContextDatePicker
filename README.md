@@ -127,7 +127,7 @@ SwiftUI offers no public way for a view to read the `.datePickerStyle(_:)` you a
 .contextDatePickerStyle(.inline)   // the grid, inline in your layout
 ```
 
-Without a context, or on the fallback paths, the system `DatePicker` is shown and `.datePickerStyle(_:)` works as usual. The style probe runs on the oldest and newest iOS simulator available in CI.
+Without a context, or on the fallback paths, the system `DatePicker` is shown and `.datePickerStyle(_:)` works as usual. The style probe runs in CI on iOS 18.5 and 26.2, the oldest and newest simulators the runner ships. It has not been run on iOS 16.
 
 ## Localization
 

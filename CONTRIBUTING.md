@@ -20,5 +20,8 @@ Adding a language: add the language to `docs/LANGUAGES.md` and to `scripts/gen-c
 - Run `swift test` (Core and the localization tool), the package's iOS tests (`xcodebuild test -scheme ContextDatePicker-Package -destination 'platform=iOS Simulator,name=iPhone 17 Pro'`) and the Demo tests (`cd Demo && xcodegen && xcodebuild test -scheme Demo -destination 'platform=iOS Simulator,name=iPhone 17 Pro'`) before opening a pull request. Add `-skipPackagePluginValidation` to the Demo build.
 - To keep CPU use down on a laptop, prefix with `nice -n 15` and add `-jobs 4 -parallel-testing-enabled NO`.
 - Re-record snapshots with `TEST_RUNNER_SNAPSHOT_TESTING_RECORD=all`, then run once more to confirm they match.
+- CI (`.github/workflows/ci.yml`) runs the same suites on the oldest and newest iOS runtime the `macos-15` runner ships (currently 18.5 and 26.2). macOS jobs can wait a long time for a runner and get cancelled; re-run them with `gh run rerun <id> --failed`. When a run fails on snapshots, the `snapshot-failures-*` artifact holds the images.
+- In UI tests tap grid cells with `tapWhenSettled()`, not `tap()`: a tap during the slide between steps can hit a neighbouring cell.
+- Snapshot tests must not depend on the current date; pin it.
 - Behaviour changes need a test. UI changes need updated snapshots in light and dark.
 - Decisions that change behaviour go in `DECISIONS.md`.
